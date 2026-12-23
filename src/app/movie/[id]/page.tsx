@@ -1,14 +1,22 @@
 // loading이 아닌 서스펜스 방식
 
 import Link from "next/link";
-import MovieSection from "@/components/movies/MovieSection";
-import { getMovieDetailCreditsData, getMovieDetailData, getMovieDetailVideoData, getSimilarMoviesData } from "@/lib/api";
+import { getMovieDetailCreditsData, getMovieDetailData } from "@/lib/api";
 import MovieDetailPoster from "@/components/movies/MovieDetailPoster";
 import { formatMinutesToHourMin } from "@/lib/utils";
 import MovieVideoSection from "@/components/movies/MovieVideoSection";
 import { Suspense } from "react";
 import { MovieRelatedSectionSkeleton, MovieVideoSectionSkeleton } from "@/components/ui/Skeletons";
 import MovieRelatedSection from "@/components/movies/MovieRelatedSection";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [movie] = await Promise.all([getMovieDetailData(id)]);
+
+  return {
+    title: `Wave - ${movie.title}`,
+  };
+}
 
 export default async function MovieDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
